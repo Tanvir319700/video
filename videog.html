@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ভিডিও গ্যালারি</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <style>
+        /* সাধারণ স্টাইল */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', Arial, sans-serif; }
+        body { background-color: #0f0f0f; color: #fff; padding: 20px; min-height: 100vh; }
+        
+        .header { text-align: center; padding: 10px 0 30px; border-bottom: 1px solid #282828; margin-bottom: 30px; }
+        h1 { font-size: 2.5rem; color: #ff0000; font-weight: 700; text-shadow: 0 0 10px rgba(255, 0, 0, 0.5); }
+        
+        /* গ্যালারি গ্রিড */
+        #video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 15px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        /* ভিডিও কার্ড */
+        .video-card {
+            background-color: #181818;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(255, 0, 0, 0.3);
+            background-color: #282828;
+        }
+
+        .play-icon {
+            color: #ff0000;
+            font-size: 30px;
+            margin-right: 15px;
+            flex-shrink: 0; /* আইকন ছোট হবে না */
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #fff;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis; /* নাম বড় হলে ... দেখাবে */
+        }
+        
+        /* --- Modal (ভিডিও প্লেয়ার) স্টাইল --- */
+        #video-modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 95%;
+            width: 900px;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.7);
+        }
+
+        .modal-video-player {
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            display: block;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: -15px;
+            right: 0px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            background: #ff0000;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>প্রিয় ভিডিও মেমোরি</h1>
+        <p style="color:#aaa; margin-top: 5px;">ভিডিওর নামের উপর ক্লিক করে স্মৃতিগুলো উপভোগ করো...</p>
+    </div>
+
+    <div id="video-grid">
+        </div>
+
+    <div id="video-modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <video id="modal-video-player" class="modal-video-player" controls preload="auto" playsinline>
+                </video>
+        </div>
+    </div>
+
+    <script>
+        // *******************************************************************
+        // ১. আপনার ভিডিও ফাইলের নামগুলো এখানে দিন
+        // *******************************************************************
+        const videoData = [
+            {
+                title: "আমি নিজেকেও কোন দিন এতটা ভালোবাসি নি।😓😔",
+                fileName: "video3.mp4", 
+            },
+
+            {
+                title: "প্রত্যকটা ছেলে এমন একটা মেয়েকে চায়।🥰",
+                fileName: "video06.mp4",
+            },
+
+
+            {
+                title: "জানি না কেনো এতো মায়া।😥😔",
+                fileName: "video8.mp4",
+            },
+{
+                title: "খারাপ লাগে আমার।❤️_🩹😅",
+                fileName: "video9.mp4",
+            },
+
+            {
+                title: "যার সাথে একটু কথা বললেই।🤗🤩",
+                fileName: "video7.mp4",
+            },
+
+     {
+                title: "যখন আমাকে দেখে মুচকি হাসি দেয়",
+                fileName: "video10.mp4",
+            },
+
+        {
+                title: "মানুষের মায়া যে পরিমান..!😥",
+                fileName: "video1.mp4", 
+            },
+           
+            {
+                title: "চিন্তা করো না তোমাকে আর..?😭",
+                fileName: "video2.mp4",
+            },
+            {
+                title: "তোমার কথা হঠাৎ হঠাৎ..😥😓",
+                fileName: "video5.mp4",
+            },
+           
+            // আপনার যত ভিডিও দরকার, এখানে কমা (,) দিয়ে সেভাবে যোগ করতে থাকুন
+        ];
+
+        const videoGrid = document.getElementById('video-grid');
+        const videoModal = document.getElementById('video-modal');
+        const modalVideoPlayer = document.getElementById('modal-video-player');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // --- ভিডিও কার্ড তৈরি করা ---
+        function createVideoCard(video) {
+            const card = document.createElement('div');
+            card.classList.add('video-card');
+            
+            card.innerHTML = `
+                <i class="material-icons play-icon">play_arrow</i>
+                <div class="video-title">${video.title}</div>
+            `;
+
+            // ক্লিক করলে ভিডিওটি Modal এ লোড হবে এবং প্লে হবে
+            card.addEventListener('click', () => {
+                // ভিডিও সোর্স সেট করা
+                modalVideoPlayer.src = video.fileName;
+                
+                // Modal দেখানো
+                videoModal.style.display = 'flex';
+                
+                // ভিডিও চালু করা
+                modalVideoPlayer.play().catch(error => {
+                    console.error("ভিডিও প্লে করতে সমস্যা হয়েছে (অটোপ্লে ব্লক হতে পারে):", error);
+                    // যদি প্লে না হয়, তখন ভিডিওটি পজ অবস্থায় দেখাবে এবং ব্যবহারকারী নিজেই প্লে করতে পারবে।
+                });
+            });
+
+            videoGrid.appendChild(card);
+        }
+
+        // --- Modal বন্ধ করার ফাংশন ---
+        function closeModal() {
+            modalVideoPlayer.pause();
+            videoModal.style.display = 'none';
+            modalVideoPlayer.src = ""; // সোর্স রিসেট করা
+        }
+
+        // --- ইভেন্ট লিসেনার ---
+        closeBtn.addEventListener('click', closeModal);
+
+        // Modal এর বাইরে বা ESC চাপলে বন্ধ হবে
+        window.addEventListener('click', (event) => {
+            if (event.target === videoModal) {
+                closeModal();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && videoModal.style.display === 'flex') {
+                closeModal();
+            }
+        });
+
+        // পেজ লোড হলে সব কার্ড তৈরি হবে
+        videoData.forEach(createVideoCard);
+
+    </script>
+</body>
+</html>
